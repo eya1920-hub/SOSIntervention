@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1) badge bleu pâle : bouton tri w résultat de l estimation -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/er_bleu_pale" />
+    <corners android:radius="14dp" />
+</shape>
