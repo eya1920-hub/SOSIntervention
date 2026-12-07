@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 1) les couleurs mta3 l application -->
+<!-- 1) LES COULEURS KOL LI BECH NSTA3MLHOM FEL APP MTE3I -->
 <resources>
-    <!-- 2) les couleurs elli kenou deja fel projet -->
+    <!-- 2) LES COULEURS THOUMA DEJA KENOU FEL PROJETS -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- 3) les couleurs mta3na (préfixe er_) -->
+    <!-- 3) LES COULEURS LI ZEDTHOM (préfixe er_) -->
     <color name="er_bleu">#1E3A8A</color>
     <color name="er_bleu_clair">#C7D2FE</color>
     <color name="er_bleu_pale">#EEF2FF</color>

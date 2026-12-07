@@ -13,7 +13,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- 2) el bandeau bleu fel fou9 -->
+        <!-- 2) el bandeau bleu l fou9 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,7 +57,7 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- 4) les chips mta3 les spécialités, ytsakrolou b l3ordh -->
+        <!-- 4) les chips mta3 les spécialités -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
