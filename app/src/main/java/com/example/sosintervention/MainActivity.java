@@ -1,15 +1,28 @@
 package com.example.sosintervention;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.ListView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.util.ArrayList;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 
-// 1 MainActivity : l annuaire (el liste mta3 les experts + el filtre)
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Locale;
+
+// 1 MainActivity : l annuaire (el liste mta3 les experts +  filtre)
 public class MainActivity extends AppCompatActivity {
 
-    // 2 les clés mta3 putExtra : lazem yebdew b les initiales ER (Eya Riahi) en majuscules
+    // 2 les clés mta3 putExtra : lezem yebdew b les initiales ER (Eya Riahi) en majuscules
     public static final String ER_EXPERT_NOM = "ER_EXPERT_NOM";
     public static final String ER_EXPERT_SPECIALITE = "ER_EXPERT_SPECIALITE";
     public static final String ER_EXPERT_TARIF = "ER_EXPERT_TARIF";
@@ -23,19 +36,164 @@ public class MainActivity extends AppCompatActivity {
     public static final String ER_EXPERT_POSITION = "ER_EXPERT_POSITION";
     public static final String ER_EXPERT_TOTAL = "ER_EXPERT_TOTAL";
 
-    // 3 tousLesExperts : el liste el kemla (12 experts), ma tetbadalch
+    // 3 les modes mta3  tri  aa tarif
+    private static final int TRI_AUCUN = 0;
+    private static final int TRI_CROISSANT = 1;
+    private static final int TRI_DECROISSANT = 2;
+
+    // 4 tousLesExperts :  liste  kemla (12 experts), ma tetbadalch
     private ArrayList<Expert> tousLesExperts;
+
+    // 5 adapter we7ed bark : na3mlouh mara wa7da w ba3d nbadlou ken l contenu mte3ou
+    private ExpertAdapter adapter;
+
+    // 6 les vues li nesta3mlouhom fel filtre
+    private TextView tvCompteur;
+    private TextView tvTri;
+    private CheckBox cbDisponibles;
+    private EditText etRecherche;
+
+    // 7 el filtre mta3  spécialité  et mode  tri
+    private int specialiteChoisie = 0;
+    private int modeTri = TRI_AUCUN;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-
+        // 8 chargement  mtaa les experts fel mémoire wa9t el lancement
         tousLesExperts = chargerExperts();
+
+        // 9 nejbdou les vues mel layout b les ids mte3hom
+        ListView lvExperts = findViewById(R.id.er_lv_experts);
+        tvCompteur = findViewById(R.id.er_tv_compteur);
+        tvTri = findViewById(R.id.er_tv_tri);
+        cbDisponibles = findViewById(R.id.er_cb_disponibles);
+        etRecherche = findViewById(R.id.er_et_recherche);
+        ChipGroup cgSpecialites = findViewById(R.id.er_cg_specialites);
+
+        // 10 na3mlou l adapter MARA WA7DA b copie mta3 el liste
+        //    (copie 5ater adapter.clear() yfasa5 el liste elli 3andou)
+        adapter = new ExpertAdapter(this, new ArrayList<>(tousLesExperts));
+        lvExperts.setAdapter(adapter);
+
+        // 11 ki tabda liste fergha, afficher un msg "aucun résultat"
+        lvExperts.setEmptyView(findViewById(R.id.er_tv_vide));
+
+        // 12 EL FILTRE (imposé) : kol ma ncochiw wala na7iw el coche,
+        //    nbadlou el contenu mta3 nafs l adapter (bla new ExpertAdapter)
+        cbDisponibles.setOnCheckedChangeListener((bouton, coche) -> appliquerFiltres());
+
+        // 13 el recherche (bonus) : kol 7arf yetkteb, n3awdou nfiltriw
+        etRecherche.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
+                appliquerFiltres();
+            }
+            @Override public void afterTextChanged(Editable s) { }
+        });
+
+        // 14 el tri (bonus) : kol clic ybadel el mode (par défaut -> croissant -> décroissant)
+        tvTri.setOnClickListener(v -> {
+            modeTri = (modeTri + 1) % 3;
+            majTexteTri();
+            appliquerFiltres();
+        });
+
+        // 15 les chips mta3 les spécialités (bonus)
+        creerChips(cgSpecialites);
+
+        appliquerFiltres();
     }
 
-    // 4 chargerExperts : t7adher ArrayList fiha 12 experts (disponibles w indisponibles)
+    // 16 appliquerFiltres : t7adher l liste affichée w t7otha fi NAFS l adapter
+    private void appliquerFiltres() {
+        String recherche = normaliser(etRecherche.getText().toString().trim());
+        boolean uniquementDispo = cbDisponibles.isChecked();
+
+        // 16.1 nchoufou kol expert ken y3adi les filtres el koll
+        ArrayList<Expert> resultat = new ArrayList<>();
+        for (Expert e : tousLesExperts) {
+            if (uniquementDispo && !e.isEstDisponible()) continue;
+            if (specialiteChoisie != 0 && e.getIconeResId() != specialiteChoisie) continue;
+            if (!recherche.isEmpty()
+                    && !normaliser(e.getNom()).contains(recherche)
+                    && !normaliser(e.getSpecialite()).contains(recherche)) continue;
+            resultat.add(e);
+        }
+
+        // 16.2 el tri 3al tarif
+        if (modeTri == TRI_CROISSANT) {
+            Collections.sort(resultat, (a, b) -> Double.compare(a.getTarifHoraire(), b.getTarifHoraire()));
+        } else if (modeTri == TRI_DECROISSANT) {
+            Collections.sort(resultat, (a, b) -> Double.compare(b.getTarifHoraire(), a.getTarifHoraire()));
+        }
+
+        // 16.3 nbadlou el contenu mta3 l adapter li mawjoud (bla new ExpertAdapter)
+        adapter.clear();
+        adapter.addAll(resultat);
+        adapter.notifyDataSetChanged();
+
+        mettreAJourCompteur();
+    }
+
+    // 17 creerChips : chip lkol spécialité,  chip ya3rf l icone mte3ha
+    private void creerChips(ChipGroup groupe) {
+        String[] libelles = {"Tous", "Plomberie", "Serrurerie", "Électricité",
+                "Machines à café", "Télécom", "Vitrerie", "Électroménager"};
+        int[] icones = {0, R.drawable.ic_plombier, R.drawable.ic_serrurier,
+                R.drawable.ic_electricien, R.drawable.ic_cafe, R.drawable.ic_telecom,
+                R.drawable.ic_vitrier, R.drawable.ic_electromenager};
+
+        for (int i = 0; i < libelles.length; i++) {
+            Chip chip = new Chip(this);
+            chip.setId(View.generateViewId());
+            chip.setText(libelles[i]);
+            chip.setCheckable(true);
+            if (icones[i] != 0) {
+                chip.setChipIconResource(icones[i]);
+            }
+            final int icone = icones[i];
+            chip.setOnCheckedChangeListener((b, coche) -> {
+                if (coche) {
+                    specialiteChoisie = icone;
+                    appliquerFiltres();
+                }
+            });
+            groupe.addView(chip);
+            if (i == 0) {
+                chip.setChecked(true); // 17.1 "Tous" mcochi par défaut
+            }
+        }
+    }
+
+    // 18 normaliser : yna7i les accents w ykhali kol chay en minuscule
+    //    (bech "electricien" yel9a "Électricien")
+    private String normaliser(String texte) {
+        return Normalizer.normalize(texte, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT);
+    }
+
+    // 19 majTexteTri : ybaddel el texte mta3 el bouton tri
+    private void majTexteTri() {
+        if (modeTri == TRI_CROISSANT) {
+            tvTri.setText("Tarif ↑");
+        } else if (modeTri == TRI_DECROISSANT) {
+            tvTri.setText("Tarif ↓");
+        } else {
+            tvTri.setText("Trier");
+        }
+    }
+
+    // 20 mettreAJourCompteur : tktb 9adeh men expert affiché tawa
+    private void mettreAJourCompteur() {
+        int n = adapter.getCount();
+        tvCompteur.setText(n + (n > 1 ? " experts trouvés" : " expert trouvé"));
+    }
+
+    // 21 chargerExperts : t7adher ArrayList fiha 12 experts (disponibles w indisponibles)
     //    les coordonnées GPS fi Tunis
     private ArrayList<Expert> chargerExperts() {
         ArrayList<Expert> liste = new ArrayList<>();
