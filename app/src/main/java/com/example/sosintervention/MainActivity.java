@@ -8,18 +8,21 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.content.Intent;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Locale;
 
-// 1 MainActivity : l annuaire (el liste mta3 les experts +  filtre)
+// 1 MainActivity : l annuaire (l liste mta3 les experts +  filtre)
 public class MainActivity extends AppCompatActivity {
 
     // 2 les clés mta3 putExtra : lezem yebdew b les initiales ER (Eya Riahi) en majuscules
@@ -53,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
     private CheckBox cbDisponibles;
     private EditText etRecherche;
 
-    // 7 el filtre mta3  spécialité  et mode  tri
+    // 7 l filtre mta3  spécialité  et mode  tri
     private int specialiteChoisie = 0;
     private int modeTri = TRI_AUCUN;
 
@@ -62,7 +65,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // 8 chargement  mtaa les experts fel mémoire wa9t el lancement
+        // 8 chargement  mtaa les experts fel mémoire wa9t l lancement
         tousLesExperts = chargerExperts();
 
         // 9 nejbdou les vues mel layout b les ids mte3hom
@@ -72,20 +75,21 @@ public class MainActivity extends AppCompatActivity {
         cbDisponibles = findViewById(R.id.er_cb_disponibles);
         etRecherche = findViewById(R.id.er_et_recherche);
         ChipGroup cgSpecialites = findViewById(R.id.er_cg_specialites);
+        ExtendedFloatingActionButton fabSos = findViewById(R.id.er_fab_sos);
 
-        // 10 na3mlou l adapter MARA WA7DA b copie mta3 el liste
-        //    (copie 5ater adapter.clear() yfasa5 el liste elli 3andou)
+        // 10 na3mlou l adapter MARA WA7DA b copie mta3 l liste
+        //    (copie 5ater adapter.clear() yfasa5 l liste li 3andou)
         adapter = new ExpertAdapter(this, new ArrayList<>(tousLesExperts));
         lvExperts.setAdapter(adapter);
 
         // 11 ki tabda liste fergha, afficher un msg "aucun résultat"
         lvExperts.setEmptyView(findViewById(R.id.er_tv_vide));
 
-        // 12 EL FILTRE (imposé) : kol ma ncochiw wala na7iw el coche,
-        //    nbadlou el contenu mta3 nafs l adapter (bla new ExpertAdapter)
+        // 12 L FILTRE (imposé) : kol ma ncochiw wala na7iw l coche,
+        //    nbadlou l contenu mta3 nafs l adapter (bla new ExpertAdapter)
         cbDisponibles.setOnCheckedChangeListener((bouton, coche) -> appliquerFiltres());
 
-        // 13 el recherche (bonus) : kol 7arf yetkteb, n3awdou nfiltriw
+        // 13 l recherche (bonus) : kol 7arf yetkteb, n3awdou nfiltriw
         etRecherche.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
@@ -94,7 +98,7 @@ public class MainActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) { }
         });
 
-        // 14 el tri (bonus) : kol clic ybadel el mode (par défaut -> croissant -> décroissant)
+        // 14 l tri (bonus) : kol clic ybadel l mode (par défaut -> croissant -> décroissant)
         tvTri.setOnClickListener(v -> {
             modeTri = (modeTri + 1) % 3;
             majTexteTri();
@@ -104,15 +108,21 @@ public class MainActivity extends AppCompatActivity {
         // 15 les chips mta3 les spécialités (bonus)
         creerChips(cgSpecialites);
 
+        // 16 clic 3al expert (imposé) : n7elou l fiche b Intent explicite
+        lvExperts.setOnItemClickListener((parent, view, position, id) -> ouvrirFiche(position));
+
+        // 16.1 bouton SOS (bonus) : yal9a a9al expert disponible soum w y7el l fiche mte3ou
+        fabSos.setOnClickListener(v -> lancerSos());
+
         appliquerFiltres();
     }
 
-    // 16 appliquerFiltres : t7adher l liste affichée w t7otha fi NAFS l adapter
+    // 17 appliquerFiltres : t7adher l liste affichée w t7otha fi NAFS l adapter
     private void appliquerFiltres() {
         String recherche = normaliser(etRecherche.getText().toString().trim());
         boolean uniquementDispo = cbDisponibles.isChecked();
 
-        // 16.1 nchoufou kol expert ken y3adi les filtres el koll
+        // 17.1 nchoufou kol expert ken y3adi les filtres l koll
         ArrayList<Expert> resultat = new ArrayList<>();
         for (Expert e : tousLesExperts) {
             if (uniquementDispo && !e.isEstDisponible()) continue;
@@ -123,14 +133,14 @@ public class MainActivity extends AppCompatActivity {
             resultat.add(e);
         }
 
-        // 16.2 el tri 3al tarif
+        // 17.2 l tri 3al tarif
         if (modeTri == TRI_CROISSANT) {
             Collections.sort(resultat, (a, b) -> Double.compare(a.getTarifHoraire(), b.getTarifHoraire()));
         } else if (modeTri == TRI_DECROISSANT) {
             Collections.sort(resultat, (a, b) -> Double.compare(b.getTarifHoraire(), a.getTarifHoraire()));
         }
 
-        // 16.3 nbadlou el contenu mta3 l adapter li mawjoud (bla new ExpertAdapter)
+        // 17.3 nbadlou l contenu mta3 l adapter li mawjoud (bla new ExpertAdapter)
         adapter.clear();
         adapter.addAll(resultat);
         adapter.notifyDataSetChanged();
@@ -138,7 +148,71 @@ public class MainActivity extends AppCompatActivity {
         mettreAJourCompteur();
     }
 
-    // 17 creerChips : chip lkol spécialité,  chip ya3rf l icone mte3ha
+    // 18 ouvrirFiche : nab3thou kol les infos mta3 l expert l DetailActivity b Intent explicite
+    private void ouvrirFiche(int position) {
+        Expert expert = adapter.getItem(position);
+        if (expert == null) {
+            return;
+        }
+
+        // 18.1 Intent explicite : na3rfou b dhabt l activité li bech tet7al (DetailActivity)
+        Intent intent = new Intent(MainActivity.this, DetailActivity.class);
+        intent.putExtra(ER_EXPERT_NOM, expert.getNom());
+        intent.putExtra(ER_EXPERT_SPECIALITE, expert.getSpecialite());
+        intent.putExtra(ER_EXPERT_TARIF, expert.getTarifHoraire());
+        intent.putExtra(ER_EXPERT_TELEPHONE, expert.getTelephone());
+        intent.putExtra(ER_EXPERT_EMAIL, expert.getEmail());
+        intent.putExtra(ER_EXPERT_LATITUDE, expert.getLatitude());
+        intent.putExtra(ER_EXPERT_LONGITUDE, expert.getLongitude());
+        intent.putExtra(ER_EXPERT_DISPONIBLE, expert.isEstDisponible());
+        intent.putExtra(ER_EXPERT_ICONE, expert.getIconeResId());
+        intent.putExtra(ER_EXPERT_NOTE, expert.getNote());
+
+        // 18.2 l position fel liste AFFICHÉE (+1 5ater l index yebda men 0)
+        //      w 3add les experts affichés, bech n9oulou "Intervenant n°4 sur 12"
+        intent.putExtra(ER_EXPERT_POSITION, position + 1);
+        intent.putExtra(ER_EXPERT_TOTAL, adapter.getCount());
+
+        // 18.3 n7elou l fiche
+        startActivity(intent);
+    }
+
+    // 18 bis lancerSos : fi west l liste affichée, yal9a l expert disponible
+    //    li tarifou a9al (w ken ta3adoul, li 3andou a7sen note)
+    private void lancerSos() {
+        int meilleur = -1;
+        for (int i = 0; i < adapter.getCount(); i++) {
+            Expert e = adapter.getItem(i);
+            if (e == null || !e.isEstDisponible()) continue;
+            if (meilleur == -1) {
+                meilleur = i;
+                continue;
+            }
+            Expert m = adapter.getItem(meilleur);
+            if (m == null
+                    || e.getTarifHoraire() < m.getTarifHoraire()
+                    || (e.getTarifHoraire() == m.getTarifHoraire() && e.getNote() > m.getNote())) {
+                meilleur = i;
+            }
+        }
+
+        // 18 bis.1 ken ma famech 7ad disponible, nwarriw Toast
+        if (meilleur == -1) {
+            Toast.makeText(this, "Aucun expert disponible dans la liste affichée.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // 18 bis.2 nwarriw esm l expert w n7elou l fiche mte3ou
+        Expert choisi = adapter.getItem(meilleur);
+        if (choisi != null) {
+            Toast.makeText(this, "SOS : " + choisi.getNom() + " est disponible au meilleur tarif.",
+                    Toast.LENGTH_SHORT).show();
+        }
+        ouvrirFiche(meilleur);
+    }
+
+    // 19 creerChips : chip lkol spécialité,  chip ya3rf l icone mte3ha
     private void creerChips(ChipGroup groupe) {
         String[] libelles = {"Tous", "Plomberie", "Serrurerie", "Électricité",
                 "Machines à café", "Télécom", "Vitrerie", "Électroménager"};
@@ -163,12 +237,12 @@ public class MainActivity extends AppCompatActivity {
             });
             groupe.addView(chip);
             if (i == 0) {
-                chip.setChecked(true); // 17.1 "Tous" mcochi par défaut
+                chip.setChecked(true); // 19.1 "Tous" mcochi par défaut
             }
         }
     }
 
-    // 18 normaliser : yna7i les accents w ykhali kol chay en minuscule
+    // 20 normaliser : yna7i les accents w ykhali kol chay en minuscule
     //    (bech "electricien" yel9a "Électricien")
     private String normaliser(String texte) {
         return Normalizer.normalize(texte, Normalizer.Form.NFD)
@@ -176,7 +250,7 @@ public class MainActivity extends AppCompatActivity {
                 .toLowerCase(Locale.ROOT);
     }
 
-    // 19 majTexteTri : ybaddel el texte mta3 el bouton tri
+    // 21 majTexteTri : ybaddel l texte mta3 l bouton tri
     private void majTexteTri() {
         if (modeTri == TRI_CROISSANT) {
             tvTri.setText("Tarif ↑");
@@ -187,13 +261,13 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // 20 mettreAJourCompteur : tktb 9adeh men expert affiché tawa
+    // 22 mettreAJourCompteur : tktb 9adeh men expert affiché tawa
     private void mettreAJourCompteur() {
         int n = adapter.getCount();
         tvCompteur.setText(n + (n > 1 ? " experts trouvés" : " expert trouvé"));
     }
 
-    // 21 chargerExperts : t7adher ArrayList fiha 12 experts (disponibles w indisponibles)
+    // 23 chargerExperts : t7adher ArrayList fiha 12 experts (disponibles w indisponibles)
     //    les coordonnées GPS fi Tunis
     private ArrayList<Expert> chargerExperts() {
         ArrayList<Expert> liste = new ArrayList<>();
