@@ -5,3 +5,8 @@
     <solid android:color="@color/er_gris_clair" />
     <corners android:radius="16dp" />
 </shape>
+    <!-- remarque sghiiiiiira mr concernant les cartes
+         1) les cartes (er_carte w er_carte_grise) houma el fond mta3 kol ligne fel liste
+         2) er_carte : fond abyadh, el style el 3adi
+         3) er_carte_grise : fond gris clair, ken l expert indisponible W tarifou > 50 DT
+         4) ExpertAdapter (getView) howa elli y5tar anehi carte mtaa gitkol ligne -->
