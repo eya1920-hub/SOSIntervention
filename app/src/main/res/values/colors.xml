@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 1) les couleurs mta3 l application -->
 <resources>
+    <!-- 2) les couleurs elli kenou deja fel projet -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- 3) les couleurs mta3na (préfixe er_) -->
+    <color name="er_bleu">#1E3A8A</color>
+    <color name="er_bleu_clair">#C7D2FE</color>
+    <color name="er_bleu_pale">#EEF2FF</color>
+    <color name="er_noir">#1F2937</color>
+    <color name="er_blanc">#FFFFFF</color>
+    <color name="er_gris_texte">#6B7280</color>
+    <color name="er_gris_clair">#E5E7EB</color>
+    <color name="er_bordure">#E2E8F0</color>
+    <color name="er_fond_ecran">#F8FAFC</color>
+    <color name="er_rouge">#DC2626</color>
+    <color name="er_rouge_pale">#FEE2E2</color>
+    <color name="er_vert">#16A34A</color>
+    <color name="er_vert_pale">#DCFCE7</color>
+    <color name="er_orange">#EA580C</color>
+    <color name="er_ambre">#F59E0B</color>
+    <color name="er_ambre_fonce">#92400E</color>
+    <color name="er_ambre_pale">#FEF3C7</color>
+    <color name="er_blanc_transparent">#33FFFFFF</color>
 </resources>
