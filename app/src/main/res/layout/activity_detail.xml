@@ -1,10 +1,325 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 1) layout mta3 DetailActivity : l fiche d'intervention -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".DetailActivity">
+    android:background="@color/er_fond_ecran"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- 2) l bandeau bleu : retour, rang, icone, esm, note -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/er_bandeau"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/er_btn_retour"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Retour"
+                    android:src="@drawable/ic_retour" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <!-- 2.1) "Intervenant n°4 sur 12" -->
+                <TextView
+                    android:id="@+id/er_tv_rang"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/er_chip_transparent"
+                    android:paddingStart="12dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="5dp"
+                    android:textColor="@color/er_blanc"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- 2.2) l icone mta3 l spécialité fi da2ira bidha -->
+            <FrameLayout
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:background="@drawable/er_cercle_blanc">
+
+                <ImageView
+                    android:id="@+id/er_iv_icone_detail"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Icône de la spécialité" />
+            </FrameLayout>
+
+            <!-- 2.3) l esm w l spécialité -->
+            <TextView
+                android:id="@+id/er_tv_nom_detail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/er_blanc"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/er_tv_specialite_detail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/er_bleu_clair"
+                android:textSize="14sp" />
+
+            <!-- 2.4) les étoiles w l note -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <RatingBar
+                    android:id="@+id/er_rb_note_detail"
+                    style="?android:attr/ratingBarStyleSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:isIndicator="true"
+                    android:numStars="5"
+                    android:progressBackgroundTint="@color/er_bleu_clair"
+                    android:progressTint="@color/er_ambre"
+                    android:secondaryProgressTint="@color/er_ambre"
+                    android:stepSize="0.1" />
+
+                <TextView
+                    android:id="@+id/er_tv_note_detail"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:textColor="@color/er_blanc"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- 3) badge l disponibilité -->
+            <TextView
+                android:id="@+id/er_tv_disponibilite"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="5dp"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <!-- 3.1) alerte ken l expert indisponible -->
+            <TextView
+                android:id="@+id/er_tv_alerte"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/er_alerte"
+                android:padding="10dp"
+                android:text="Cet expert est actuellement occupé : votre demande sera traitée dès qu'il sera libre."
+                android:textColor="@color/er_ambre_fonce"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <!-- 4) carte des coordonnées : 2 colonnes -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/er_carte"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <!-- 4.1) ligne 1 : tarif | téléphone -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/ErLibelle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Tarif horaire" />
+
+                        <TextView
+                            android:id="@+id/er_tv_tarif_detail"
+                            style="@style/ErValeur"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/ErLibelle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Téléphone" />
+
+                        <TextView
+                            android:id="@+id/er_tv_telephone"
+                            style="@style/ErValeur"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 4.2) l email -->
+                <TextView
+                    style="@style/ErLibelle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Email" />
+
+                <TextView
+                    android:id="@+id/er_tv_email"
+                    style="@style/ErValeur"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <!-- 4.3) l position GPS -->
+                <TextView
+                    style="@style/ErLibelle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Position GPS" />
+
+                <TextView
+                    android:id="@+id/er_tv_gps"
+                    style="@style/ErValeur"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- 5) l estimateur de coût (bonus) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/er_carte"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:id="@+id/er_tv_duree"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/er_noir"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <SeekBar
+                    android:id="@+id/er_sb_duree"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:progressTint="@color/er_bleu"
+                    android:thumbTint="@color/er_bleu" />
+
+                <TextView
+                    android:id="@+id/er_tv_estimation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/er_badge_bleu"
+                    android:padding="10dp"
+                    android:textColor="@color/er_bleu"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- 6) les actions rapides (Intents implicites, imposées) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/er_btn_appeler"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="10dp"
+                android:text="Appeler"
+                android:textColor="@color/er_blanc"
+                app:backgroundTint="@color/er_vert"
+                app:icon="@drawable/ic_telecom"
+                app:iconGravity="textStart"
+                app:iconTint="@color/er_blanc" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/er_btn_localiser"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="Localiser"
+                android:textColor="@color/er_blanc"
+                app:backgroundTint="@color/er_bleu"
+                app:icon="@drawable/ic_lieu"
+                app:iconGravity="textStart"
+                app:iconTint="@color/er_blanc" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/er_btn_devis"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="Demander un devis"
+                android:textColor="@color/er_blanc"
+                app:backgroundTint="@color/er_orange"
+                app:icon="@drawable/ic_courrier"
+                app:iconGravity="textStart"
+                app:iconTint="@color/er_blanc" />
+
+            <!-- 6.1) bouton partager (bonus) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/er_btn_partager"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="Partager le contact"
+                android:textColor="@color/er_bleu"
+                app:icon="@drawable/ic_partage"
+                app:iconGravity="textStart"
+                app:iconTint="@color/er_bleu" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
