@@ -1,25 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 1) styles s8ar lel fiche : libellé (gris) w valeur (noir, gras) -->
 <resources>
-    <?xml version="1.0" encoding="utf-8"?>
-    <!-- 1) styles sghir lel fiche : libellé (gris) w valeur (noir, gras) -->
-    <resources>
 
-        <!-- 2) ErLibelle : titre s8ir (ex : "Téléphone") -->
-        <style name="ErLibelle">
-            <item name="android:layout_width">wrap_content</item>
-            <item name="android:layout_height">wrap_content</item>
-            <item name="android:textColor">@color/er_gris_texte</item>
-            <item name="android:textSize">12sp</item>
-        </style>
+    <!-- 2) ErLibelle : el 3onwen s8ir (ex : "Téléphone") -->
+    <style name="ErLibelle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/er_gris_texte</item>
+        <item name="android:textSize">12sp</item>
+    </style>
 
-        <!-- 3) ErValeur : el valeur ta7t  libellé (ex : "+21622145870") -->
-        <style name="ErValeur">
-            <item name="android:layout_width">wrap_content</item>
-            <item name="android:layout_height">wrap_content</item>
-            <item name="android:textColor">@color/er_noir</item>
-            <item name="android:textSize">15sp</item>
-            <item name="android:textStyle">bold</item>
-        </style>
+    <!-- 3) ErValeur : el valeur ta7t el libellé (ex : "+21622145870") -->
+    <style name="ErValeur">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/er_noir</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
-    </resources>
 </resources>
